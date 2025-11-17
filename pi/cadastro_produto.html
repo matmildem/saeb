@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Produtos</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1c1c1c;
+            margin: 0;
+            padding: 0;
+            color: white;
+        }
+
+        header {
+            background-color: #2b2b2b;
+            padding: 20px;
+            border-bottom: 3px solid #ff2e2e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            background-color: #ff2e2e;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background-color: #cc2626;
+        }
+
+        h1 {
+            color: #ff2e2e;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .search-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .search-input {
+            padding: 10px;
+            width: 300px;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+        }
+
+        .search-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #ff2e2e;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .search-btn:hover {
+            background-color: #cc2626;
+        }
+
+        .form-container {
+            margin: 30px auto;
+            width: 90%;
+            max-width: 800px;
+            background-color: #2b2b2b;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .form-container input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            background-color: #3b3b3b;
+            border: none;
+            color: #fff;
+            border-radius: 5px;
+        }
+
+        .btn-save {
+            background-color: #ff2e2e;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .btn-save:hover {
+            background-color: #cc2626;
+        }
+
+        table {
+            width: 90%;
+            margin: 30px auto;
+            border-collapse: collapse;
+            background-color: #2b2b2b;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #444;
+            text-align: center;
+        }
+
+        th {
+            color: #ff2e2e;
+        }
+
+        .btn-edit, .btn-delete {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background-color: #0099ff;
+            color: #fff;
+        }
+
+        .btn-edit:hover {
+            background-color: #007acc;
+        }
+
+        .btn-delete {
+            background-color: #ff3b3b;
+            color: #fff;
+        }
+
+        .btn-delete:hover {
+            background-color: #cc0000;
+        }
+    </style>
+
+</head>
+<body>
+
+    <header>
+        <h2>Cadastro de Produtos</h2>
+       <button class="back-btn" onclick="window.location.href='principal.html'">Voltar</button>
+    </header>
+
+    <h1>Gerenciar Produtos</h1>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar produto...">
+        <button class="search-btn" onclick="buscarProduto()">Buscar</button>
+    </div>
+
+    <div class="form-container">
+        <h3>Novo / Editar Produto</h3>
+
+        <input type="hidden" id="productId">
+
+        <input type="text" id="nome" placeholder="Nome">
+        <input type="text" id="marca" placeholder="Marca">
+        <input type="text" id="modelo" placeholder="Modelo">
+        <input type="text" id="tipo" placeholder="Tipo de Ferramenta">
+        <input type="text" id="material" placeholder="Material">
+        <input type="text" id="tamanho" placeholder="Tamanho">
+        <input type="text" id="peso" placeholder="Peso">
+        <input type="text" id="tensao" placeholder="Tensão Elétrica (opcional)">
+        <input type="number" id="estoqueMin" placeholder="Estoque Mínimo">
+        <input type="number" id="quantidade" placeholder="Quantidade Atual">
+
+        <button class="btn-save" onclick="salvarProduto()">Salvar Produto</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Marca</th>
+                <th>Modelo</th>
+                <th>Qtd Atual</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody id="tabelaProdutos"></tbody>
+    </table>
+
+    <script>
+        let produtos = [
+            { id: 1, nome: "Martelo", marca: "Master", modelo: "16oz", quantidade: 12 },
+            { id: 2, nome: "Chave de Fenda", marca: "Tramontina", modelo: "5mm", quantidade: 25 },
+            { id: 3, nome: "Furadeira", marca: "Bosch", modelo: "GSR600", quantidade: 4 }
+        ];
+
+        function carregarTabela(lista = produtos) {
+            const tabela = document.getElementById("tabelaProdutos");
+            tabela.innerHTML = "";
+
+            lista.forEach(prod => {
+                tabela.innerHTML += `
+                    <tr>
+                        <td>${prod.nome}</td>
+                        <td>${prod.marca}</td>
+                        <td>${prod.modelo}</td>
+                        <td>${prod.quantidade}</td>
+                        <td>
+                            <button class="btn-edit" onclick="editarProduto(${prod.id})">Editar</button>
+                            <button class="btn-delete" onclick="excluirProduto(${prod.id})">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function salvarProduto() {
+            const id = document.getElementById("productId").value;
+            const nome = document.getElementById("nome").value;
+            const marca = document.getElementById("marca").value;
+            const modelo = document.getElementById("modelo").value;
+            const quantidade = document.getElementById("quantidade").value;
+
+            if (!nome || !marca || !modelo || !quantidade) {
+                alert("Preencha todos os campos obrigatórios!");
+                return;
+            }
+
+            if (id) {
+                const prod = produtos.find(p => p.id == id);
+                prod.nome = nome;
+                prod.marca = marca;
+                prod.modelo = modelo;
+                prod.quantidade = quantidade;
+            } else {
+                const novo = {
+                    id: produtos.length + 1,
+                    nome,
+                    marca,
+                    modelo,
+                    quantidade
+                };
+                produtos.push(novo);
+            }
+
+            limparFormulario();
+            carregarTabela();
+        }
+
+        function editarProduto(id) {
+            const prod = produtos.find(p => p.id == id);
+            document.getElementById("productId").value = prod.id;
+            document.getElementById("nome").value = prod.nome;
+            document.getElementById("marca").value = prod.marca;
+            document.getElementById("modelo").value = prod.modelo;
+            document.getElementById("quantidade").value = prod.quantidade;
+        }
+
+        function excluirProduto(id) {
+            if (confirm("Tem certeza que deseja excluir este produto?")) {
+                produtos = produtos.filter(p => p.id !== id);
+                carregarTabela();
+            }
+        }
+
+        function buscarProduto() {
+            const termo = document.getElementById("searchInput").value.toLowerCase();
+
+            const filtrados = produtos.filter(p =>
+                p.nome.toLowerCase().includes(termo) ||
+                p.marca.toLowerCase().includes(termo)
+            );
+
+            carregarTabela(filtrados);
+        }
+
+        function limparFormulario() {
+            document.getElementById("productId").value = "";
+            document.getElementById("nome").value = "";
+            document.getElementById("marca").value = "";
+            document.getElementById("modelo").value = "";
+            document.getElementById("quantidade").value = "";
+        }
+
+        carregarTabela();
+    </script>
+
+</body>
+</html>
